@@ -9,6 +9,7 @@ function App() {
     <BrowserRouter>
       <Navbar/>
       <Routes>
+        <Route path="" element={<Voting />} />
         <Route path="/vote" element={<Voting />} />
         <Route path="/history" element={<History />} />
       </Routes>
