@@ -16,10 +16,10 @@ const MatchResult: React.FC<MatchResultProps> = ({match, onMatchSelect}) => {
         <Grid container alignItems="center" spacing={2}>
             <Grid item>
                 <TeamDisplay
-                    teamAName={match.teamA}
-                    teamALogo={teamAIcon}
-                    teamBName={match.teamB}
-                    teamBLogo={teamBIcon}
+                    homeName={match.teamA}
+                    homeLogoUrl={teamAIcon}
+                    awayName={match.teamB}
+                    awayLogoUrl={teamBIcon}
                 />
             </Grid>
             <Grid item xs>

@@ -1,24 +1,73 @@
-import React from 'react';
+import React, {useEffect, useState} from 'react';
 import { Grid, Typography } from '@mui/material';
 
 interface TeamDisplayProps {
-  teamAName: string;
-  teamALogo: string;
-  teamBName: string;
-  teamBLogo: string;
+  homeName: string;
+  homeLogoUrl: string;
+  awayName: string;
+  awayLogoUrl: string;
 }
 
-const TeamDisplay: React.FC<TeamDisplayProps> = ({ teamAName, teamALogo, teamBName, teamBLogo }) => {
+const TeamDisplay: React.FC<TeamDisplayProps> = ({ homeName, homeLogoUrl, awayName, awayLogoUrl }) => {
+  const [homeLogo, setHomeLogo] = useState<string | null>(null);
+  const [awayLogo, setAwayLogo] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchLogos = async () => {
+      try {
+        const apiUrl = 'http://localhost:8080/api/images';
+
+        if (homeLogoUrl) {
+          // Fetch the home logo through the API
+          const response = await fetch(`${apiUrl}?imageUrl=${encodeURIComponent(homeLogoUrl)}`);
+          if (response.ok) {
+            const logoData = await response.blob();
+            setHomeLogo(URL.createObjectURL(logoData));
+          } else {
+            console.error('Error fetching home team logo:', response.statusText);
+            setHomeLogo(null);
+          }
+        }
+
+        if (awayLogoUrl) {
+          // Fetch the away logo through the API
+          const response = await fetch(`${apiUrl}?imageUrl=${encodeURIComponent(awayLogoUrl)}`);
+          if (response.ok) {
+            const logoData = await response.blob();
+            setAwayLogo(URL.createObjectURL(logoData));
+          } else {
+            console.error('Error fetching away team logo:', response.statusText);
+            setAwayLogo(null);
+          }
+        }
+      } catch (error) {
+        console.error('Error fetching team logos:', error);
+        setHomeLogo(null);
+        setAwayLogo(null);
+      }
+    };
+
+    fetchLogos();
+  }, [homeLogoUrl, awayLogoUrl]);
+
   return (
     <Grid container direction="column" alignItems="center" justifyContent="center">
       <Grid item>
         <Grid container spacing={2} alignItems="center" justifyContent="center">
           <Grid item>
-            <img src={teamALogo} alt={teamAName} style={{ width: '50px', height: '50px' }} />
+            {homeLogo ? (
+                <img
+                    src={homeLogo}
+                    alt={homeName}
+                    style={{ width: '50px', height: '50px' }}
+                />
+            ) : (
+                <div style={{ width: '50px', height: '50px', backgroundColor: '#f0f0f0' }} />
+            )}
           </Grid>
           <Grid item>
             <Typography variant="h4" component="span" style={{ margin: '0 8px' }}>
-              {teamAName}
+              {homeName.replaceAll(' ', '').toUpperCase().substring(0, 3)}
             </Typography>
           </Grid>
           <Grid item>
@@ -27,16 +76,22 @@ const TeamDisplay: React.FC<TeamDisplayProps> = ({ teamAName, teamALogo, teamBNa
             </Typography>
           </Grid>
 
-          {/* Team B Name */}
           <Grid item>
             <Typography variant="h4" component="span" style={{ margin: '0 8px' }}>
-              {teamBName}
+              {awayName.replaceAll(' ', '').toUpperCase().substring(0, 3)}
             </Typography>
           </Grid>
 
-          {/* Team B Logo */}
           <Grid item>
-            <img src={teamBLogo} alt={teamBName} style={{ width: '50px', height: '50px' }} />
+            {awayLogo ? (
+                <img
+                    src={awayLogo}
+                    alt={awayName}
+                    style={{ width: '50px', height: '50px' }}
+                />
+            ) : (
+                <div style={{ width: '50px', height: '50px', backgroundColor: '#f0f0f0' }} />
+            )}
           </Grid>
         </Grid>
       </Grid>
