@@ -3,52 +3,12 @@ import { Grid, Typography } from '@mui/material';
 
 interface TeamDisplayProps {
   homeName: string;
-  homeLogoUrl: string;
-  awayName: string;
-  awayLogoUrl: string;
+  homeLogo: string;
+  guestName: string;
+  guestLogo: string;
 }
 
-const TeamDisplay: React.FC<TeamDisplayProps> = ({ homeName, homeLogoUrl, awayName, awayLogoUrl }) => {
-  const [homeLogo, setHomeLogo] = useState<string | null>(null);
-  const [awayLogo, setAwayLogo] = useState<string | null>(null);
-
-  useEffect(() => {
-    const fetchLogos = async () => {
-      try {
-        const apiUrl = 'http://localhost:8080/api/images';
-
-        if (homeLogoUrl) {
-          // Fetch the home logo through the API
-          const response = await fetch(`${apiUrl}?imageUrl=${encodeURIComponent(homeLogoUrl)}`);
-          if (response.ok) {
-            const logoData = await response.blob();
-            setHomeLogo(URL.createObjectURL(logoData));
-          } else {
-            console.error('Error fetching home team logo:', response.statusText);
-            setHomeLogo(null);
-          }
-        }
-
-        if (awayLogoUrl) {
-          // Fetch the away logo through the API
-          const response = await fetch(`${apiUrl}?imageUrl=${encodeURIComponent(awayLogoUrl)}`);
-          if (response.ok) {
-            const logoData = await response.blob();
-            setAwayLogo(URL.createObjectURL(logoData));
-          } else {
-            console.error('Error fetching away team logo:', response.statusText);
-            setAwayLogo(null);
-          }
-        }
-      } catch (error) {
-        console.error('Error fetching team logos:', error);
-        setHomeLogo(null);
-        setAwayLogo(null);
-      }
-    };
-
-    fetchLogos();
-  }, [homeLogoUrl, awayLogoUrl]);
+const TeamDisplay: React.FC<TeamDisplayProps> = ({ homeName, homeLogo, guestName, guestLogo }) => {
 
   return (
     <Grid container direction="column" alignItems="center" justifyContent="center">
@@ -57,7 +17,7 @@ const TeamDisplay: React.FC<TeamDisplayProps> = ({ homeName, homeLogoUrl, awayNa
           <Grid item>
             {homeLogo ? (
                 <img
-                    src={homeLogo}
+                    src={`data:image/png;base64,${homeLogo}`}
                     alt={homeName}
                     style={{ width: '50px', height: '50px' }}
                 />
@@ -78,15 +38,15 @@ const TeamDisplay: React.FC<TeamDisplayProps> = ({ homeName, homeLogoUrl, awayNa
 
           <Grid item>
             <Typography variant="h4" component="span" style={{ margin: '0 8px' }}>
-              {awayName.replaceAll(' ', '').toUpperCase().substring(0, 3)}
+              {guestName.replaceAll(' ', '').toUpperCase().substring(0, 3)}
             </Typography>
           </Grid>
 
           <Grid item>
-            {awayLogo ? (
+            {guestLogo ? (
                 <img
-                    src={awayLogo}
-                    alt={awayName}
+                    src={`data:image/png;base64,${guestLogo}`}
+                    alt={guestName}
                     style={{ width: '50px', height: '50px' }}
                 />
             ) : (

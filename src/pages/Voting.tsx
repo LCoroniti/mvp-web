@@ -1,26 +1,37 @@
 import React, {useEffect, useState} from 'react';
-import {Container, Button} from '@mui/material';
+import {Container, Button, LinearProgress} from '@mui/material';
 import TeamDisplay from '../components/voting/TeamDisplay';
 import TeamPlayerTable from '../components/voting/TeamPlayerTable';
 import Countdown from "../components/voting/Countdown";
-import {Player, Match, Vote, Team} from "../data/MatchTypes";
-import {MatchDTO} from "../data/MatchDTO";
+import {PlayerDto, VotingMatchDto} from "../data/VotingMatchDto";
 
 const Voting = () => {
-    const [match, setMatch] = useState<MatchDTO | null>(null);
-    const [selectedPlayer, setSelectedPlayer] = useState<Player | null>(null);
-    const [votedPlayer, setVotedPlayer] = useState<Player | null>(null);
+    const [match, setMatch] = useState<VotingMatchDto | null>(null);
+    const [selectedPlayer, setSelectedPlayer] = useState<PlayerDto | null>(null);
+    const [votedPlayer, setVotedPlayer] = useState<PlayerDto | null>(null);
+    const [loading, setLoading] = useState<boolean>(true);
 
     useEffect(() => {
-        console.log('useEffect called');
         const fetchNextMatch = async () => {
             try {
-                const response = await fetch('http://localhost:8080/api/matches/next');
-                if (!response.ok) {
-                    throw new Error(`HTTP error! Status: ${response.status}`);
-                }
-                const data: MatchDTO = await response.json();
+                const response = await fetch('http://localhost:8080/api/match/next');
+                if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
+                const data: VotingMatchDto = await response.json();
                 setMatch(data);
+
+                // Check if the user has already voted
+                const voteResponse = await fetch(`http://localhost:8080/api/vote/check?matchId=${data.id}`);
+                if (voteResponse.ok) {
+                    const votedPlayerId = await voteResponse.json();
+                    if (votedPlayerId) {
+                        console.log(data);
+                        let voted = data.players.find(player => player.id == votedPlayerId) || null;
+                        console.log('Voted player:', voted);
+                        setSelectedPlayer(voted);
+                        setVotedPlayer(voted);
+                    }
+                }
+                setLoading(false);
             } catch (error) {
                 console.error('Error fetching the next match:', error);
             }
@@ -29,23 +40,52 @@ const Voting = () => {
         fetchNextMatch();
     }, []);
 
-    if (!match) {
-        return <Container>Loading...</Container>;
+    if (loading || match == null) {
+        return <LinearProgress color="secondary"/>;
     }
 
-    const handlePlayerSelect = (player: Player | null) => {
+    const handlePlayerSelect = (player: PlayerDto | null) => {
         setSelectedPlayer(player);
     };
 
-    const playerVoted = () => {
+    const playerVoted = async () => {
         if (selectedPlayer != null) {
-            setVotedPlayer(selectedPlayer);
+            try {
+                const response = await fetch(`http://localhost:8080/api/vote?playerId=${selectedPlayer.id}&matchId=${match.id}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                });
+
+                if (response.ok) {
+                    setVotedPlayer(selectedPlayer);
+                } else {
+                    const errorMessage = await response.text();
+                    console.error('Vote not accepted:', errorMessage);
+                }
+            } catch (error) {
+                console.error('Error while voting:', error);
+            }
         }
     };
 
-    const removeSelection = () => {
-        setSelectedPlayer(null);
-        setVotedPlayer(null);
+
+    const removeSelection = async () => {
+        try {
+            const response = await fetch(`http://localhost:8080/api/vote?matchId=${match.id}`, {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+            });
+            if (response.ok) {
+                setSelectedPlayer(null);
+                setVotedPlayer(null);
+            }
+        } catch (error) {
+            console.error('Error while deleting vote:', error);
+        }
     };
 
     const matchDate = new Date(match.matchDate);
@@ -53,18 +93,19 @@ const Voting = () => {
     return (
         <Container style={{ marginTop: '16px' }}>
             <TeamDisplay
-                homeName={match.homeTeam.name}
-                homeLogoUrl={match.homeTeam.club.imageUrl}
-                awayName={match.awayTeam.name}
-                awayLogoUrl={match.awayTeam.club.imageUrl}
+                homeName={match.homeTeamName}
+                homeLogo={match.homeTeamLogoBase64}
+                guestName={match.guestTeamName}
+                guestLogo={match.guestTeamLogoBase64}
             />
             <div style={{ marginBottom: '16px' }} />
             {votedPlayer == null &&
                 <>
                     <TeamPlayerTable
-                        teamALogo={match.homeTeam.club.imageUrl}
-                        teamBLogo={match.awayTeam.club.imageUrl}
-                        players={match.players} // Adjust based on your actual data structure
+                        homeTeamLogo={match.homeTeamLogoBase64}
+                        guestTeamLogo={match.guestTeamLogoBase64}
+                        homeTeamName={match.homeTeamName}
+                        players={match.players}
                         onPlayerSelect={handlePlayerSelect}
                         selectedPlayer={selectedPlayer}
                         enableSelection={true}
@@ -88,8 +129,9 @@ const Voting = () => {
                 <>
                     <h4 style={{ textAlign: 'center' }}>Ihre Auswahl:</h4>
                     <TeamPlayerTable
-                        teamALogo={match.homeTeam.club.imageUrl}
-                        teamBLogo={match.awayTeam.club.imageUrl}
+                        homeTeamLogo={match.homeTeamLogoBase64}
+                        guestTeamLogo={match.guestTeamLogoBase64}
+                        homeTeamName={match.homeTeamName}
                         players={[votedPlayer]}
                         onPlayerSelect={() => { }}
                         selectedPlayer={selectedPlayer}

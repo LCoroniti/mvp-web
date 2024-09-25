@@ -17,9 +17,9 @@ const MatchResult: React.FC<MatchResultProps> = ({match, onMatchSelect}) => {
             <Grid item>
                 <TeamDisplay
                     homeName={match.teamA}
-                    homeLogoUrl={teamAIcon}
-                    awayName={match.teamB}
-                    awayLogoUrl={teamBIcon}
+                    homeLogo={teamAIcon}
+                    guestName={match.teamB}
+                    guestLogo={teamBIcon}
                 />
             </Grid>
             <Grid item xs>
