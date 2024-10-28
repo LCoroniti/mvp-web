@@ -1,14 +1,15 @@
 import React, {useEffect, useState} from 'react';
 import { Grid, Typography } from '@mui/material';
 
-interface TeamDisplayProps {
+interface MatchDisplayProps {
   homeName: string;
   homeLogo: string;
   guestName: string;
   guestLogo: string;
 }
 
-const TeamDisplay: React.FC<TeamDisplayProps> = ({ homeName, homeLogo, guestName, guestLogo }) => {
+const MatchDisplay: React.FC<MatchDisplayProps> = ({ homeName, homeLogo, guestName, guestLogo }) => {
+  const logoSize = '40px';
 
   return (
     <Grid container direction="column" alignItems="center" justifyContent="center">
@@ -19,10 +20,10 @@ const TeamDisplay: React.FC<TeamDisplayProps> = ({ homeName, homeLogo, guestName
                 <img
                     src={`data:image/png;base64,${homeLogo}`}
                     alt={homeName}
-                    style={{ width: '50px', height: '50px' }}
+                    style={{ width: logoSize, height: logoSize }}
                 />
             ) : (
-                <div style={{ width: '50px', height: '50px', backgroundColor: '#f0f0f0' }} />
+                <div style={{ width: logoSize, height: logoSize, backgroundColor: '#f0f0f0' }} />
             )}
           </Grid>
           <Grid item>
@@ -47,10 +48,10 @@ const TeamDisplay: React.FC<TeamDisplayProps> = ({ homeName, homeLogo, guestName
                 <img
                     src={`data:image/png;base64,${guestLogo}`}
                     alt={guestName}
-                    style={{ width: '50px', height: '50px' }}
+                    style={{ width: logoSize, height: logoSize }}
                 />
             ) : (
-                <div style={{ width: '50px', height: '50px', backgroundColor: '#f0f0f0' }} />
+                <div style={{ width: logoSize, height: logoSize, backgroundColor: '#f0f0f0' }} />
             )}
           </Grid>
         </Grid>
@@ -59,4 +60,4 @@ const TeamDisplay: React.FC<TeamDisplayProps> = ({ homeName, homeLogo, guestName
   );
 };
 
-export default TeamDisplay;
+export default MatchDisplay;

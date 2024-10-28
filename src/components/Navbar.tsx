@@ -14,7 +14,7 @@ export default function Navbar() {
         <IconButton edge="start" color="inherit" aria-label="logo" component={Link} to="/">
           <img src={logo} alt="logo" style={{ width: '50px', height: '50px', marginRight: '10px' }} />
         </IconButton>
-        <Typography variant="h6" component={Link} to="/vote" style={{ color: 'inherit', textDecoration: 'none', marginRight: '20px' }}>
+        <Typography variant="h6" component={Link} to="/" style={{ color: 'inherit', textDecoration: 'none', marginRight: '20px' }}>
           Abstimmung
         </Typography>
         <Typography variant="h6" component={Link} to="/history" style={{ color: 'inherit', textDecoration: 'none' }}>

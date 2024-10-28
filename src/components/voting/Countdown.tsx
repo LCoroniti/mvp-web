@@ -1,37 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
+import { MatchStatus, MatchTimeStatus } from '../../data/VotingData';
 
 interface CountdownProps {
-    targetDate: Date;
+    timeLeft: MatchTimeStatus;
 }
 
-const Countdown: React.FC<CountdownProps> = ({ targetDate }) => {
-    const calculateTimeLeft = () => {
-        const difference = targetDate.getTime() - new Date().getTime();
-        let timeLeft = { days: 0, hours: 0, minutes: 0, seconds: 0 };
-
-        if (difference > 0) {
-            const totalSeconds = Math.floor(difference / 1000);
-            timeLeft = {
-                days: Math.floor(totalSeconds / (60 * 60 * 24)),
-                hours: Math.floor((totalSeconds % (60 * 60 * 24)) / (60 * 60)),
-                minutes: Math.floor((totalSeconds % (60 * 60)) / 60),
-                seconds: totalSeconds % 60,
-            };
-        }
-
-        return timeLeft;
-    };
-
-    const [timeLeft, setTimeLeft] = useState(calculateTimeLeft());
-
-    useEffect(() => {
-        const timer = setInterval(() => {
-            setTimeLeft(calculateTimeLeft());
-        }, 1000);
-
-        return () => clearInterval(timer);
-    }, [targetDate]);
-
+const Countdown: React.FC<CountdownProps> = ({ timeLeft }) => {
     const formatTime = (time: number) => {
         return time < 10 ? `0${time}` : time.toString();
     };
@@ -46,11 +20,20 @@ const Countdown: React.FC<CountdownProps> = ({ targetDate }) => {
         displayTime = `${formatTime(timeLeft.minutes)} Minuten ${formatTime(timeLeft.seconds)} Sekunden`;
     }
 
-    return (
-        <div style={{ textAlign: 'center' }}>
-            Abstimmung endet in: {displayTime}
-        </div>
-    );
+    switch (timeLeft.status) {
+        case MatchStatus.NOT_STARTED:
+            return <div style={{ textAlign: 'center' }}>Abstimmung beginnt in: {displayTime}</div>;
+        case MatchStatus.IN_PROGRESS:
+            return (
+                <div style={{ textAlign: 'center' }}>
+                    Abstimmung endet in: {displayTime}
+                </div>
+            );
+        case MatchStatus.ENDED:
+            return <div style={{ textAlign: 'center' }}>Die Abstimmung ist beendet.</div>;
+        default:
+            return null; // Fallback case
+    }
 };
 
 export default Countdown;

@@ -1,5 +1,5 @@
 import {Button, Grid, Paper, Typography} from "@mui/material";
-import TeamDisplay from "../voting/TeamDisplay";
+import MatchDisplay from "../MatchDisplay";
 import teamAIcon from "../../assets/logo.webp";
 import teamBIcon from "../../assets/rnl.png";
 import React from "react";
@@ -15,7 +15,7 @@ const MatchResult: React.FC<MatchResultProps> = ({match, onMatchSelect}) => {
         <Paper style={{ padding: '16px' }}>
         <Grid container alignItems="center" spacing={2}>
             <Grid item>
-                <TeamDisplay
+                <MatchDisplay
                     homeName={match.teamA}
                     homeLogo={teamAIcon}
                     guestName={match.teamB}

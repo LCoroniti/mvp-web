@@ -61,6 +61,8 @@ const theme = createTheme({
       styleOverrides: {
         root: {
           borderRadius: 8,
+          fontSize: '0.875rem',
+          textTransform: 'none',
           backgroundColor: 'rgb(91, 152, 102)', // Grün für die Buttons
           color: '#ffffff', // Weiße Schriftfarbe in den Buttons
           '&:hover': {

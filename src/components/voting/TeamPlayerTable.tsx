@@ -1,6 +1,6 @@
 import React from 'react';
 import {Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, Typography} from '@mui/material';
-import {PlayerDto} from "../../data/VotingMatchDto";
+import {PlayerDto} from "../../data/MatchDto";
 
 interface TeamPlayerTableProps {
     homeTeamLogo: string;
