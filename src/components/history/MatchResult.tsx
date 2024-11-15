@@ -1,43 +1,33 @@
-import {Button, Grid, Paper, Typography} from "@mui/material";
-import MatchDisplay from "../MatchDisplay";
-import teamAIcon from "../../assets/logo.webp";
-import teamBIcon from "../../assets/rnl.png";
 import React from "react";
-import {Match} from "../../pages/History";
+import {MatchHistoryDto} from "../../data/HistoryDto";
+import {Card, Typography} from "@mui/material";
+import MatchDisplay from "../MatchDisplay";
+import MvpList from "./MvpList";
 
-interface MatchResultProps {
-    match: Match;
-    onMatchSelect: (match: Match) => void;
-}
+const formatDate = (dateString: string): string => {
+    const date = new Date(dateString);
+    return new Intl.DateTimeFormat('de-DE', { 
+        day: 'numeric', 
+        month: 'long', 
+        year: 'numeric' 
+    }).format(date);
+};
 
-const MatchResult: React.FC<MatchResultProps> = ({match, onMatchSelect}) => {
+const MatchResult: React.FC<{ matchHistory: MatchHistoryDto }> = ({matchHistory}) => {
     return (
-        <Paper style={{ padding: '16px' }}>
-        <Grid container alignItems="center" spacing={2}>
-            <Grid item>
-                <MatchDisplay
-                    homeName={match.teamA}
-                    homeLogo={teamAIcon}
-                    guestName={match.teamB}
-                    guestLogo={teamBIcon}
-                />
-            </Grid>
-            <Grid item xs>
-                <Typography variant="h5">
-                    {match.playerOfTheMatch}
-                </Typography>
-                <Typography variant="subtitle2">
-                    {match.date}
-                </Typography>
-            </Grid>
-            <Grid item>
-                <Button variant="contained" color="primary"
-                        onClick={() => onMatchSelect(match)}>
-                    Details
-                </Button>
-            </Grid>
-        </Grid>
-    </Paper>);
+        <Card style={{paddingTop: '16px', paddingBottom: '16px', marginTop: '16px'}}>
+            <Typography variant="h5" align='center'>{matchHistory.league.name}</Typography>
+            <Typography variant="body2" align='center'>{formatDate(matchHistory.matchDate)}</Typography>
+            <MatchDisplay
+                homeName={matchHistory.homeTeamName}
+                homeLogo={matchHistory.homeTeamLogoBase64}
+                guestName={matchHistory.guestTeamName}
+                guestLogo={matchHistory.guestTeamLogoBase64}
+                homeGoals={matchHistory.homeGoals}
+                guestGoals={matchHistory.guestGoals}
+            />
+            <MvpList match={matchHistory}/>
+        </Card>);
 }
 
 export default MatchResult;

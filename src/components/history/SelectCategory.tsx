@@ -7,16 +7,17 @@ interface SelectCategoryProps {
     onCategoryChange: (index: number) => void;
 }
 
-const SelectCategory: React.FC<SelectCategoryProps> = ({selectedIndex, categories, onCategoryChange}) => {
+const SelectCategory: React.FC<SelectCategoryProps> = ({ selectedIndex, categories, onCategoryChange }) => {
     return (
         <Select
-            value={selectedIndex + ""}
-            onChange={(event) => onCategoryChange(+event.target.value)}
+            value={selectedIndex.toString()}
+            onChange={(event) => onCategoryChange(parseInt(event.target.value as string))}
             fullWidth
-            style={{ marginBottom: '16px' }}
         >
             {categories.map((category, index) => (
-                <MenuItem value={index}>{category}</MenuItem>
+                <MenuItem key={index} value={index}>
+                    {category}
+                </MenuItem>
             ))}
         </Select>
     );

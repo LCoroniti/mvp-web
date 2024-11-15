@@ -1,9 +1,8 @@
-import {useEffect, useState} from 'react';
+import { useEffect, useState } from 'react';
 import { MatchDto } from '../../data/MatchDto';
 import LinearProgress from '@mui/material/LinearProgress';
-import { Container } from '@mui/material';
-import MatchDisplay from '../../components/MatchDisplay';
 import MatchesByDay from '../../components/voting/MatchesByDate';
+import Typography from '@mui/material/Typography/Typography';
 
 const UpcomingMatches = () => {
     const [upcomingMatches, setUpcomingMatches] = useState<MatchDto[] | null>(null);
@@ -34,13 +33,15 @@ const UpcomingMatches = () => {
     }, []);
 
     if (loading) {
-        return <LinearProgress color="secondary"/>;
+        return <LinearProgress color="secondary" />;
     } else if (upcomingMatches == null || upcomingMatches.length === 0) {
-        return <div>Keine Spiele am kommenden Wochenende</div>
+        return <Typography variant="h5" align="center" style={{ margin: "16px" }}>
+            Keine Spiele am kommdenden Wochenende!
+        </Typography>;
     }
     return (
         <div>
-            <MatchesByDay matches={upcomingMatches}/>
+            <MatchesByDay matches={upcomingMatches} />
         </div>
     );
 };

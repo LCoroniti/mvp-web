@@ -1,14 +1,14 @@
-import { useEffect, useState } from 'react';
-import { Container, Button, LinearProgress } from '@mui/material';
+import {useEffect, useState} from 'react';
+import {Container, Button, LinearProgress} from '@mui/material';
 import MatchDisplay from '../../components/MatchDisplay';
 import TeamPlayerTable from '../../components/voting/TeamPlayerTable';
 import Countdown from "../../components/voting/Countdown";
-import { PlayerDto, MatchDto } from "../../data/MatchDto";
-import { useParams } from 'react-router-dom';
-import { MatchStatus, MatchTimeStatus } from '../../data/VotingData';
+import {PlayerDto, MatchDto} from "../../data/MatchDto";
+import {useParams} from 'react-router-dom';
+import {MatchStatus, MatchTimeStatus} from '../../data/VotingData';
 
 const Voting = () => {
-    const { matchId } = useParams();
+    const {matchId} = useParams();
 
     const [match, setMatch] = useState<MatchDto | null>(null);
     const [selectedPlayer, setSelectedPlayer] = useState<PlayerDto | null>(null);
@@ -61,7 +61,7 @@ const Voting = () => {
     const calculateTimeLeft = (match: MatchDto): MatchTimeStatus => {
         const matchDate = new Date(match.matchDate);
         const difference = matchDate.getTime() - new Date().getTime();
-        let timeLeft: MatchTimeStatus = { days: 0, hours: 0, minutes: 0, seconds: 0, status: MatchStatus.NOT_STARTED };
+        let timeLeft: MatchTimeStatus = {days: 0, hours: 0, minutes: 0, seconds: 0, status: MatchStatus.NOT_STARTED};
 
         if (difference > 0) {
             const totalSeconds = Math.floor(difference / 1000);
@@ -104,7 +104,7 @@ const Voting = () => {
      * If no data could be found for the given matchId, display a message.
      */
     if (loading) {
-        return <LinearProgress color="secondary" />;
+        return <LinearProgress color="secondary"/>;
     } else if (!loading && match == null) {
         return <Container>Kein Spiel verfügbar</Container>
     } else if (match == null) {
@@ -165,14 +165,14 @@ const Voting = () => {
     let isMatchInProgress = matchStatus?.status === MatchStatus.IN_PROGRESS;
 
     return (
-        <Container style={{ marginTop: '16px' }}>
+        <Container style={{marginTop: '16px'}}>
             <MatchDisplay
                 homeName={match.homeTeamName}
                 homeLogo={match.homeTeamLogoBase64}
                 guestName={match.guestTeamName}
                 guestLogo={match.guestTeamLogoBase64}
             />
-            <div style={{ marginBottom: '16px' }} />
+            <div style={{marginBottom: '16px'}}/>
             {votedPlayer == null &&
                 <>
                     <TeamPlayerTable
@@ -184,10 +184,10 @@ const Voting = () => {
                         selectedPlayer={selectedPlayer}
                         enableSelection={true}
                     />
-                    <div style={{ marginBottom: '16px' }} />
-                    {matchStatus && <Countdown timeLeft={matchStatus} />}
-                    <div style={{ marginBottom: '16px' }} />
-                    <div style={{ textAlign: 'center' }}>
+                    <div style={{marginBottom: '16px'}}/>
+                    {matchStatus && <Countdown timeLeft={matchStatus}/>}
+                    <div style={{marginBottom: '16px'}}/>
+                    <div style={{textAlign: 'center'}}>
                         <Button
                             color="primary"
                             variant="contained"
@@ -201,20 +201,21 @@ const Voting = () => {
             }
             {votedPlayer != null &&
                 <>
-                    <h4 style={{ textAlign: 'center' }}>Ihre Auswahl:</h4>
+                    <h4 style={{textAlign: 'center'}}>Ihre Auswahl:</h4>
                     <TeamPlayerTable
                         homeTeamLogo={match.homeTeamLogoBase64}
                         guestTeamLogo={match.guestTeamLogoBase64}
                         homeTeamName={match.homeTeamName}
                         players={[votedPlayer]}
-                        onPlayerSelect={() => { }}
+                        onPlayerSelect={() => {
+                        }}
                         selectedPlayer={selectedPlayer}
                         enableSelection={false}
                     />
-                    <div style={{ marginBottom: '16px' }} />
-                    {matchStatus && <Countdown timeLeft={matchStatus} />}
-                    <div style={{ marginBottom: '16px' }} />
-                    <div style={{ textAlign: 'center' }}>
+                    <div style={{marginBottom: '16px'}}/>
+                    {matchStatus && <Countdown timeLeft={matchStatus}/>}
+                    <div style={{marginBottom: '16px'}}/>
+                    <div style={{textAlign: 'center'}}>
                         <Button
                             color="primary"
                             variant="contained"
@@ -226,7 +227,7 @@ const Voting = () => {
                     </div>
                 </>
             }
-            <div style={{ marginBottom: '16px' }} />
+            <div style={{marginBottom: '16px'}}/>
         </Container>
     );
 };
