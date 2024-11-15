@@ -1,10 +1,11 @@
+
 export interface MatchDto {
     id: string;
     homeTeamName: string;
     guestTeamName: string;
     homeTeamLogoBase64: string;
     guestTeamLogoBase64: string;
-    matchDate: string;  // Use string for date
+    matchDate: string;
     players: PlayerDto[];
     gender: Gender;
     league: League;

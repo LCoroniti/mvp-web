@@ -1,85 +1,89 @@
-import React, {useState} from 'react';
+import { useEffect, useState } from 'react';
 import {
     Container,
-    Grid,
+    LinearProgress,
+    Pagination,
 } from '@mui/material';
-import SelectCategory from "../components/history/SelectCategory";
 import MatchResult from "../components/history/MatchResult";
-import MatchDetails from "../components/history/MatchDetails";
-
-export interface Goal {
-    scorer: string;
-    number: number;
-}
-
-export interface Match {
-    id: number;
-    date: string;
-    teamA: string;
-    teamB: string;
-    score: string;
-    playerOfTheMatch: string;
-    goals: Goal[];
-    category: string;
-}
-const matches : Match[] = [
-    {
-        id: 1,
-        date: '28.07.2024',
-        teamA: 'TRT',
-        teamB: 'RHN',
-        score: '2-1',
-        playerOfTheMatch: 'Anna Schmidt',
-        goals: [
-            { scorer: 'Max Müller', number: 2  },
-            { scorer: 'Anna Schmidt', number: 5  },
-            { scorer: 'Tom Schulz', number: 8 },
-        ],
-        category: 'Damen',
-    },
-    {
-        id: 2,
-        date: '28.07.2024',
-        teamA: 'TRT',
-        teamB: 'RHN',
-        score: '3-3',
-        playerOfTheMatch: 'Tom Schulz',
-        goals: [
-            { scorer: 'Max Müller', number: 5 },
-            { scorer: 'Anna Schmidt', number: 3 },
-            { scorer: 'Tom Schulz', number: 5 },
-        ],
-        category: 'Herren',
-    },
-];
+import SelectCategory from '../components/history/SelectCategory';
+import { MatchHistoryDto } from '../data/HistoryDto';
 
 const History = () => {
-    const categories = ["Alle Mannschaften", "Damen", "Herren"];
-    const [selectedCategory, setSelectedCategory] = useState<string>('Alle Mannschaften');
-    const [selectedMatch, setSelectedMatch] = useState<Match | null>(null);
-    const handleClose = () => {
-        setSelectedMatch(null);
-    };
-    const filteredMatches = selectedCategory === 'Alle Mannschaften'
-        ? matches
-        : matches.filter(match => match.category === selectedCategory);
+    const [matches, setMatches] = useState<MatchHistoryDto[]>([]);
+    const [loading, setLoading] = useState<boolean>(true);
+    const [leagues, setLeagues] = useState<string[]>(["Alle"]);
+    const [selectedLeague, setSelectedLeague] = useState<number>(0);
+    const [pageData, setPageData] = useState<{ size: number, totalElements: number, totalPages: number, number: number }>({ size: 2, totalElements: 0, totalPages: 1, number: 0 });
+    const [links, setLinks] = useState<{ [key: string]: string | null }>({ next: null, prev: null, self: null });
+    const [page, setPage] = useState<number>(0);
+    const size = 5;
+
+    useEffect(() => {
+        const fetchLeagues = async () => {
+            try {
+                const response = await fetch('http://localhost:8080/api/league/name');
+                if (!response.ok) {
+                    throw new Error(`Error: ${response.statusText}`);
+                }
+                const data = await response.json();
+                setLeagues(["Alle", ...data]);
+            } catch (error) {
+                console.error("Failed to fetch leagues:", error);
+            }
+        };
+
+        fetchLeagues(); // Fetch leagues on initial load
+    }, []);
+
+    useEffect(() => {
+        const fetchMatches = async () => {
+            try {
+                const leagueParam = selectedLeague === 0 ? "" : `&leagueName=${leagues[selectedLeague]}`;
+                const response = await fetch(`http://localhost:8080/api/match/past?page=${page}&size=${size}${leagueParam}`);
+                if (!response.ok) {
+                    throw new Error(`Error: ${response.statusText}`);
+                }
+                const data = await response.json();
+
+                setMatches(data._embedded.historyMatchDtoList);
+                setPageData(data.page);
+                setLinks({
+                    next: data._links.next?.href || null,
+                    prev: data._links.prev?.href || null,
+                    self: data._links.self?.href || null,
+                });
+            } catch (error) {
+                console.error("Failed to fetch past matches:", error);
+            }
+        };
+
+        setLoading(true); // Set loading before fetching matches
+        fetchMatches().finally(() => setLoading(false)); // Ensure loading state is reset after fetching
+    }, [selectedLeague, page]);
+
+    if (loading) {
+        return <LinearProgress color="secondary" />;
+    }
 
     return (
         <Container style={{ marginTop: '16px' }}>
-            <SelectCategory categories={categories}
-                            selectedIndex={categories.indexOf(selectedCategory)}
-                            onCategoryChange={(category) => setSelectedCategory(categories[category])} />
-            <Grid container spacing={3}>
-                {filteredMatches.map((match) => (
-                    <Grid item xs={12} key={match.id}>
-                        <MatchResult match={match} onMatchSelect={() => setSelectedMatch(match)} />
-                    </Grid>
-                ))}
-            </Grid>
-
-            {selectedMatch && (
-                <MatchDetails match={selectedMatch} handleClose={handleClose} />
-            )}
+            <SelectCategory
+                selectedIndex={selectedLeague}
+                categories={leagues}
+                onCategoryChange={(index: number) => setSelectedLeague(index)}
+            />
+            {matches.map((match) => (
+                <MatchResult key={match.id} matchHistory={match} />
+            ))}
+            <div style={{ display: 'flex', justifyContent: 'center', marginTop: '16px', marginBottom: '16px' }}>
+                <Pagination
+                    count={pageData.totalPages}
+                    page={pageData.number + 1}
+                    color="secondary"
+                    size="large"
+                    onChange={(_, value) => setPage(value - 1)}
+                />
+            </div>
         </Container>
     );
 };
