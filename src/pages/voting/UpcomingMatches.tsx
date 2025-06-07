@@ -3,6 +3,7 @@ import { MatchDto } from '../../data/MatchDto';
 import LinearProgress from '@mui/material/LinearProgress';
 import MatchesByDay from '../../components/voting/MatchesByDate';
 import Typography from '@mui/material/Typography/Typography';
+import API_BASE_URL from '../../config/api';
 
 const UpcomingMatches = () => {
     const [upcomingMatches, setUpcomingMatches] = useState<MatchDto[] | null>(null);
@@ -12,7 +13,7 @@ const UpcomingMatches = () => {
         const fetchUpcomingMatches = async () => {
             setLoading(true);
             try {
-                const response = await fetch('http://localhost:8080/api/match/week');
+                const response = await fetch(`${API_BASE_URL}/api/match/week`);
                 if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
                 const jsonResponseBody = await response.text();
                 if (!jsonResponseBody) {

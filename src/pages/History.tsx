@@ -7,6 +7,7 @@ import {
 import MatchResult from "../components/history/MatchResult";
 import SelectCategory from '../components/history/SelectCategory';
 import { MatchHistoryDto } from '../data/HistoryDto';
+import API_BASE_URL from '../config/api';
 
 const History = () => {
     const [matches, setMatches] = useState<MatchHistoryDto[]>([]);
@@ -21,7 +22,7 @@ const History = () => {
     useEffect(() => {
         const fetchLeagues = async () => {
             try {
-                const response = await fetch('http://localhost:8080/api/league/name');
+                const response = await fetch(`${API_BASE_URL}/api/league/name`);
                 if (!response.ok) {
                     throw new Error(`Error: ${response.statusText}`);
                 }
@@ -39,7 +40,7 @@ const History = () => {
         const fetchMatches = async () => {
             try {
                 const leagueParam = selectedLeague === 0 ? "" : `&leagueName=${leagues[selectedLeague]}`;
-                const response = await fetch(`http://localhost:8080/api/match/past?page=${page}&size=${size}${leagueParam}`);
+                const response = await fetch(`${API_BASE_URL}/api/match/past?page=${page}&size=${size}${leagueParam}`);
                 if (!response.ok) {
                     throw new Error(`Error: ${response.statusText}`);
                 }

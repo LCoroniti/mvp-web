@@ -6,6 +6,7 @@ import Countdown from "../../components/voting/Countdown";
 import {PlayerDto, MatchDto} from "../../data/MatchDto";
 import {useParams} from 'react-router-dom';
 import {MatchStatus, MatchTimeStatus} from '../../data/VotingData';
+import API_BASE_URL from '../../config/api';
 
 const Voting = () => {
     const {matchId} = useParams();
@@ -24,7 +25,7 @@ const Voting = () => {
             setLoading(true);
             setMatch(null);
             try {
-                const response = await fetch(`http://localhost:8080/api/match/${matchId}`);
+                const response = await fetch(`${API_BASE_URL}/api/match/${matchId}`);
                 if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
                 const jsonResponseBody = await response.text();
                 if (!jsonResponseBody) {
@@ -35,7 +36,7 @@ const Voting = () => {
                     setMatch(data);
 
                     // Check if the user has already voted
-                    const voteResponse = await fetch(`http://localhost:8080/api/vote/check?matchId=${matchId}`);
+                    const voteResponse = await fetch(`${API_BASE_URL}/api/vote/check?matchId=${matchId}`);
                     if (voteResponse.ok) {
                         const votedPlayerId = await voteResponse.json();
                         if (votedPlayerId) {
@@ -123,7 +124,7 @@ const Voting = () => {
     const playerVoted = async () => {
         if (selectedPlayer != null) {
             try {
-                const response = await fetch(`http://localhost:8080/api/vote?playerId=${selectedPlayer.id}&matchId=${match.id}`, {
+                const response = await fetch(`${API_BASE_URL}/api/vote?playerId=${selectedPlayer.id}&matchId=${match.id}`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -147,7 +148,7 @@ const Voting = () => {
      */
     const removeSelection = async () => {
         try {
-            const response = await fetch(`http://localhost:8080/api/vote?matchId=${match.id}`, {
+            const response = await fetch(`${API_BASE_URL}/api/vote?matchId=${match.id}`, {
                 method: 'DELETE',
                 headers: {
                     'Content-Type': 'application/json',
