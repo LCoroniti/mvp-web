@@ -120,6 +120,16 @@ const theme = createTheme({
         },
       },
     },
+    MuiInputLabel: {
+      styleOverrides: {
+        root: {
+          color: '#000000',
+          '&.MuiInputLabel-shrink': {
+            color: '#000000',
+          },
+        },
+      },
+    },
   },
 });
 
