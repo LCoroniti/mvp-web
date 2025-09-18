@@ -58,6 +58,7 @@ const MatchesByDay: React.FC<{ matches: MatchDto[] }> = ({ matches }) => {
                             </Typography>
                             <div style={{ display: 'flex', justifyContent: 'center', marginTop:'16px' }}>
                                 <Button
+                                    variant={"contained"}
                                     endIcon={<HowToVoteIcon />}
                                     style={{ textAlign: 'center' }}
                                     onClick={() => handleNavigateToVote(match.id)}
