@@ -42,7 +42,7 @@ const MatchesByDay: React.FC<{ matches: MatchDto[] }> = ({ matches }) => {
                         {getWeekday(date)}
                     </Typography>
                     <Typography variant="h6" align='center'>
-                        {new Date(date).toLocaleDateString()}
+                        {new Date(date).toLocaleDateString('de-DE')}
                     </Typography>
                     {matches.map((match) => (
                         <Card key={match.id} style={{ paddingTop: '16px', paddingBottom: '16px', marginTop: '16px'}}>
