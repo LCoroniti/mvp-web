@@ -50,7 +50,9 @@ const Voting = () => {
                         const voteResponse = await fetch(
                             `${API_BASE_URL}/api/vote/check?matchId=${matchId}&voterToken=${voterToken}`
                         );
-
+                        if (voteResponse.status === 404) {
+                            return;
+                        }
                         if (voteResponse.ok) {
                             const votedPlayerId = await voteResponse.json();
                             if (votedPlayerId) {

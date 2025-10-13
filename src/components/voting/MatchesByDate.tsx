@@ -46,16 +46,16 @@ const MatchesByDay: React.FC<{ matches: MatchDto[] }> = ({ matches }) => {
                     </Typography>
                     {matches.map((match) => (
                         <Card key={match.id} style={{ paddingTop: '16px', paddingBottom: '16px', marginTop: '16px'}}>
-                            <Typography variant="h6" align='center'>{match.league.name}</Typography>
+                            <Typography variant="h5" align='center'>{match.league.name}</Typography>
+                            <Typography variant="h6" style={{ textAlign: 'center' }}>
+                                {match.matchDate.split('T')[1].substring(0, 5) + ' Uhr'}
+                            </Typography>
                             <MatchDisplay
                                 homeName={match.homeTeamName}
                                 homeLogo={match.homeTeamLogoBase64}
                                 guestName={match.guestTeamName}
                                 guestLogo={match.guestTeamLogoBase64}
                             />
-                            <Typography variant="h5" style={{ textAlign: 'center' }}>
-                                {match.matchDate.split('T')[1].substring(0, 5) + ' Uhr'}
-                            </Typography>
                             <div style={{ display: 'flex', justifyContent: 'center', marginTop:'16px' }}>
                                 <Button
                                     variant={"contained"}

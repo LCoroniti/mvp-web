@@ -1,5 +1,5 @@
 import React from 'react';
-import {Grid, Typography} from '@mui/material';
+import {Box, Grid, Typography} from '@mui/material';
 
 export interface MatchDisplayProps {
   homeName: string;
@@ -10,56 +10,74 @@ export interface MatchDisplayProps {
   guestGoals?: number;
 }
 
-const MatchDisplay: React.FC<MatchDisplayProps> = ({homeName, homeLogo, guestName, guestLogo, homeGoals, guestGoals}) => {
-  const logoSize = '40px';
+const MatchDisplay: React.FC<MatchDisplayProps> = ({
+                                                       homeName,
+                                                       homeLogo,
+                                                       guestName,
+                                                       guestLogo,
+                                                       homeGoals,
+                                                       guestGoals,
+                                                   }) => {
+    const logoSize = '50px';
 
-  return (
-    <Grid container direction="column" alignItems="center" justifyContent="center">
-      <Grid item>
-        <Grid container spacing={2} alignItems="center" justifyContent="center">
-          <Grid item>
-            {homeLogo ? (
-              <img
-                src={`data:image/png;base64,${homeLogo}`}
-                alt={homeName}
-                style={{width: logoSize, height: logoSize}}
-              />
+    const TeamDisplay = ({ name, logo }: { name: string; logo: string }) => (
+        <Box
+            sx={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: 1,
+                textAlign: 'center',
+                minWidth: 80,
+            }}
+        >
+            {logo ? (
+                <img
+                    src={`data:image/png;base64,${logo}`}
+                    alt={name}
+                    style={{ width: logoSize, height: logoSize, objectFit: 'contain' }}
+                />
             ) : (
-              <div style={{width: logoSize, height: logoSize, backgroundColor: '#f0f0f0'}}/>
+                <Box sx={{ width: logoSize, height: logoSize, bgcolor: '#f0f0f0', borderRadius: '50%' }} />
             )}
-          </Grid>
-          <Grid item>
-            <Typography variant="h4" component="span" style={{margin: '0 8px'}}>
-              {homeName.replaceAll(' ', '').toUpperCase().substring(0, 3)}
+            <Typography
+                variant="body2"
+                sx={{
+                    width: '100%',
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                }}
+            >
+                {name}
             </Typography>
-          </Grid>
-          <Grid item>
-            <Typography variant="h4" component="span" style={{margin: '0 8px'}}>
-              {homeGoals != null && guestGoals != null ? `${homeGoals} : ${guestGoals}` : ':'}
-            </Typography>
-          </Grid>
+        </Box>
+    );
 
-          <Grid item>
-            <Typography variant="h4" component="span" style={{margin: '0 8px'}}>
-              {guestName.replaceAll(' ', '').toUpperCase().substring(0, 3)}
-            </Typography>
-          </Grid>
+    return (
+        <Grid
+            container
+            alignItems="center"
+            sx={{ flexWrap: 'nowrap', textAlign: 'center' }}
+        >
+            {/* Home Team (takes up flexible space) */}
+            <Grid item xs>
+                <TeamDisplay name={homeName} logo={homeLogo} />
+            </Grid>
 
-          <Grid item>
-            {guestLogo ? (
-              <img
-                src={`data:image/png;base64,${guestLogo}`}
-                alt={guestName}
-                style={{width: logoSize, height: logoSize}}
-              />
-            ) : (
-              <div style={{width: logoSize, height: logoSize, backgroundColor: '#f0f0f0'}}/>
-            )}
-          </Grid>
+            {/* Score (takes only the space it needs) */}
+            <Grid item xs="auto">
+                <Typography variant="h4" component="div" sx={{ margin: '0 8px' }}>
+                    {homeGoals != null && guestGoals != null ? `${homeGoals} : ${guestGoals}` : ' : '}
+                </Typography>
+            </Grid>
+
+            {/* Guest Team (takes up flexible space) */}
+            <Grid item xs>
+                <TeamDisplay name={guestName} logo={guestLogo} />
+            </Grid>
         </Grid>
-      </Grid>
-    </Grid>
-  );
+    );
 };
 
 export default MatchDisplay;
