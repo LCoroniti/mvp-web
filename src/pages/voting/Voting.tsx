@@ -7,6 +7,8 @@ import {PlayerDto, MatchDto} from "../../data/MatchDto";
 import {useParams} from 'react-router-dom';
 import {MatchStatus, MatchTimeStatus} from '../../data/VotingData';
 import API_BASE_URL from '../../config/api';
+import {getCookie} from "../../utils/cookies";
+import CookieConsent from "../../components/CookieConsent";
 
 const Voting = () => {
     const {matchId} = useParams();
@@ -15,7 +17,13 @@ const Voting = () => {
     const [selectedPlayer, setSelectedPlayer] = useState<PlayerDto | null>(null);
     const [votedPlayer, setVotedPlayer] = useState<PlayerDto | null>(null);
     const [loading, setLoading] = useState<boolean>(true);
-    const [matchStatus, setMatchStatus] = useState<MatchTimeStatus | null>(null); // Initialize as null
+    const [matchStatus, setMatchStatus] = useState<MatchTimeStatus | null>(null);
+    const [voterToken, setVoterToken] = useState<string | null>(getCookie("voterToken"));
+
+    const handleVoteClick = () => {
+        if (!voterToken) return;
+        playerVoted();
+    };
 
     /**
      * Fetch the details of the match with the given matchId.
@@ -24,27 +32,40 @@ const Voting = () => {
         const fetchNextMatch = async () => {
             setLoading(true);
             setMatch(null);
+
             try {
+                // Fetch match details
                 const response = await fetch(`${API_BASE_URL}/api/match/${matchId}`);
                 if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
                 const jsonResponseBody = await response.text();
+
                 if (!jsonResponseBody) {
-                    setLoading(false);
                     setMatch(null);
                 } else {
                     const data: MatchDto = JSON.parse(jsonResponseBody);
                     setMatch(data);
 
                     // Check if the user has already voted
-                    const voteResponse = await fetch(`${API_BASE_URL}/api/vote/check?matchId=${matchId}`);
-                    if (voteResponse.ok) {
-                        const votedPlayerId = await voteResponse.json();
-                        if (votedPlayerId) {
-                            let voted = data.players.find(player => player.id === String(votedPlayerId)) || null;
-                            setSelectedPlayer(voted);
-                            setVotedPlayer(voted);
+                    if (voterToken) {
+                        const voteResponse = await fetch(
+                            `${API_BASE_URL}/api/vote/check?matchId=${matchId}&voterToken=${voterToken}`
+                        );
+                        if (voteResponse.status === 404) {
+                            return;
+                        }
+                        if (voteResponse.ok) {
+                            const votedPlayerId = await voteResponse.json();
+                            if (votedPlayerId) {
+                                const voted = data.players.find(
+                                    player => player.id === String(votedPlayerId)
+                                ) || null;
+                                setSelectedPlayer(voted);
+                                setVotedPlayer(voted);
+                            }
                         }
                     }
+
+                    // Only set match status if data exists
                     setMatchStatus(calculateTimeLeft(data));
                 }
             } catch (error) {
@@ -55,7 +76,7 @@ const Voting = () => {
         };
 
         fetchNextMatch();
-    }, [matchId]);
+    }, [matchId, voterToken]);
 
     const matchDurationMs = 60 * 60 * 1000; // 1 hour in milliseconds
 
@@ -122,14 +143,17 @@ const Voting = () => {
      * Send the vote to the backend.
      */
     const playerVoted = async () => {
-        if (selectedPlayer != null) {
+        if (selectedPlayer != null && voterToken) {
             try {
-                const response = await fetch(`${API_BASE_URL}/api/vote?playerId=${selectedPlayer.id}&matchId=${match.id}`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                });
+                const response = await fetch(
+                    `${API_BASE_URL}/api/vote?playerId=${selectedPlayer.id}&matchId=${match.id}&voterToken=${voterToken}`,
+                    {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                    }
+                );
 
                 if (response.ok) {
                     setVotedPlayer(selectedPlayer);
@@ -148,7 +172,7 @@ const Voting = () => {
      */
     const removeSelection = async () => {
         try {
-            const response = await fetch(`${API_BASE_URL}/api/vote?matchId=${match.id}`, {
+            const response = await fetch(`${API_BASE_URL}/api/vote?matchId=${match.id}&voterToken=${voterToken}`, {
                 method: 'DELETE',
                 headers: {
                     'Content-Type': 'application/json',
@@ -188,18 +212,23 @@ const Voting = () => {
                     <div style={{marginBottom: '16px'}}/>
                     {matchStatus && <Countdown timeLeft={matchStatus}/>}
                     <div style={{marginBottom: '16px'}}/>
-                    <div style={{textAlign: 'center'}}>
+                    <div style={{ textAlign: "center" }}>
                         <Button
                             color="primary"
                             variant="contained"
-                            disabled={!isMatchInProgress || selectedPlayer == null}
-                            onClick={playerVoted}
+                            disabled={!isMatchInProgress || selectedPlayer == null || !voterToken}
+                            onClick={handleVoteClick}
                         >
                             Abstimmen
                         </Button>
                     </div>
                 </>
             }
+            <CookieConsent
+                forceOpen={!voterToken}
+                onAccept={(token) => setVoterToken(token)}
+                onClose={() => {}}
+            />
             {votedPlayer != null &&
                 <>
                     <h4 style={{textAlign: 'center'}}>Ihre Auswahl:</h4>
