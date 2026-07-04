@@ -1,46 +1,57 @@
-# Getting Started with Create React App
+# MVP-Voting – Frontend (mvp-web)
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+React-Frontend für das „Player of the Match"-Voting des TuS Traunreut.
+Zuschauer stimmen während eines Spiels über den besten Spieler / die beste Spielerin ab;
+die Ergebnisse vergangener Spiele sind im Verlauf einsehbar.
 
-## Available Scripts
+Das zugehörige Backend liegt im Repository **mvp-server** (Spring Boot).
+Im Produktivbetrieb wird dieses Frontend als statischer Build **vom Backend selbst ausgeliefert**
+(kopiert nach `mvp-server/server/src/main/resources/static/`), es gibt also keinen separaten
+Frontend-Server.
 
-In the project directory, you can run:
+## Seiten
 
-### `npm start`
+| Route | Zweck |
+|---|---|
+| `/` | Spiele des kommenden Wochenendes mit Abstimm-Button |
+| `/vote/:matchId` | Abstimmung für ein Spiel (nur während des Spiels möglich) |
+| `/history` | Vergangene Spiele mit Voting-Ergebnis, filterbar nach Liga |
+| `/admin/leagues` | Ligen anlegen/bearbeiten (Spielplan-URL, Gruppen-ID, Saison) |
+| `/admin/scraper` | Übersicht der geplanten Scraper-Tasks |
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+**Achtung:** Die Admin-Seiten sind aktuell **nicht durch ein Login geschützt** – weder im
+Frontend noch im Backend. Vor einem öffentlichen Betrieb sollte das Backend die
+Admin-/Schreib-Endpoints absichern.
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+## Technik
 
-### `npm test`
+- React 18 + TypeScript (Create React App), MUI (Material UI), react-router, axios/fetch
+- Voter-Identifikation über ein zufälliges Token im Cookie `voterToken`
+  (gesetzt nach Cookie-Einwilligung, siehe `src/components/CookieConsent.tsx`)
+- API-Basis-URL über `REACT_APP_API_BASE_URL`:
+  - `.env.development` → `http://localhost:8080` (lokales Backend)
+  - `.env` (Produktion) → leer, da same-origin vom Backend ausgeliefert
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Entwicklung
 
-### `npm run build`
+```bash
+npm install
+npm start          # läuft auf http://localhost:3000, erwartet Backend auf :8080
+```
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+Das Backend erlaubt in der Standardkonfiguration CORS-Anfragen von `http://localhost:3000`
+(konfigurierbar über die Property `app.cors.allowed-origins` im Backend).
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## Produktions-Build & Deployment
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+```bash
+npm run build
+```
 
-### `npm run eject`
+Anschließend den Inhalt von `build/` in das Backend kopieren:
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+```
+mvp-server/server/src/main/resources/static/
+```
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
-
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
+Danach das Backend neu bauen und deployen (siehe README im mvp-server-Repository).
