@@ -19,9 +19,10 @@ Frontend-Server.
 | `/admin/leagues` | Ligen anlegen/bearbeiten (Spielplan-URL, Gruppen-ID, Saison) |
 | `/admin/scraper` | Übersicht der geplanten Scraper-Tasks |
 
-**Achtung:** Die Admin-Seiten sind aktuell **nicht durch ein Login geschützt** – weder im
-Frontend noch im Backend. Vor einem öffentlichen Betrieb sollte das Backend die
-Admin-/Schreib-Endpoints absichern.
+Die Admin-Seiten sind über das Backend per HTTP Basic Auth geschützt: Beim Aufruf
+fragt der Browser nach dem Admin-Login (im Backend über `ADMIN_USERNAME`/`ADMIN_PASSWORD`
+konfiguriert). Der Browser hängt die Zugangsdaten danach automatisch an die API-Aufrufe
+der Admin-Seiten an — im Frontend-Code ist dafür nichts nötig.
 
 ## Technik
 
